@@ -17,6 +17,19 @@ function Test-GitHasCommits {
     }
 }
 
+function Test-GitBranchExists {
+    param([string]$BranchName)
+
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = "SilentlyContinue"
+    try {
+        git show-ref --verify --quiet "refs/heads/$BranchName"
+        return $LASTEXITCODE -eq 0
+    } finally {
+        $ErrorActionPreference = $previousPreference
+    }
+}
+
 function Invoke-Git {
     param(
         [Parameter(Mandatory = $true, ValueFromRemainingArguments = $true)]
@@ -29,10 +42,15 @@ function Invoke-Git {
     }
 }
 
+function Get-ChallengeOverlayRoot {
+    param([string]$ChallengeDir)
+    return Join-Path (Join-Path $repoRoot "challenges") $ChallengeDir
+}
+
 function Copy-ChallengeOverlay {
     param([string]$ChallengeDir)
 
-    $overlayRoot = Join-Path $repoRoot "challenges" $ChallengeDir
+    $overlayRoot = Get-ChallengeOverlayRoot -ChallengeDir $ChallengeDir
     if (-not (Test-Path $overlayRoot)) {
         throw "Missing challenge overlay: $overlayRoot"
     }
@@ -45,6 +63,17 @@ function Copy-ChallengeOverlay {
             New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
         }
         Copy-Item -Path $_.FullName -Destination $target -Force
+    }
+}
+
+function Stage-ChallengeOverlay {
+    param([string]$ChallengeDir)
+
+    $overlayRoot = Get-ChallengeOverlayRoot -ChallengeDir $ChallengeDir
+    Get-ChildItem -Path $overlayRoot -Recurse -File | ForEach-Object {
+        $relative = $_.FullName.Substring($overlayRoot.Length + 1)
+        $target = Join-Path $repoRoot $relative
+        Invoke-Git add -- $target
     }
 }
 
@@ -107,33 +136,22 @@ if (-not (Test-GitHasCommits)) {
     Invoke-Git add .
     Invoke-Git commit -m "Initial baseline: multi-tenant Spring Boot review lab app"
     Write-Host "Created baseline commit on main."
-} elseif ($Force) {
-    $previousPreference = $ErrorActionPreference
-    $ErrorActionPreference = "SilentlyContinue"
-    git checkout main *> $null
-    $ErrorActionPreference = $previousPreference
-    if ($LASTEXITCODE -ne 0) {
-        Invoke-Git checkout -B main
-    }
-    Invoke-Git reset --hard HEAD
 }
+
+Invoke-Git checkout main
 
 foreach ($challenge in $challenges) {
     $branch = $challenge.Branch
-    $exists = git branch --list $branch
+    $exists = Test-GitBranchExists -BranchName $branch
+
     if ($exists -and -not $Force) {
         Write-Host "Skipping existing branch $branch (use -Force to recreate)."
         continue
     }
 
-    Invoke-Git checkout main
-    if ($exists) {
-        Invoke-Git branch -D $branch
-    }
-
-    Invoke-Git checkout -b $branch
+    Invoke-Git checkout -B $branch main
     Copy-ChallengeOverlay -ChallengeDir $challenge.Dir
-    Invoke-Git add .
+    Stage-ChallengeOverlay -ChallengeDir $challenge.Dir
     Invoke-Git commit -m $challenge.Message
     Write-Host "Created branch $branch"
 }

@@ -18,16 +18,28 @@ function Test-GitHasCommits {
     }
 }
 
+function Test-GitBranchExists {
+    param([string]$BranchName)
+
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = "SilentlyContinue"
+    try {
+        git show-ref --verify --quiet "refs/heads/$BranchName"
+        return $LASTEXITCODE -eq 0
+    } finally {
+        $ErrorActionPreference = $previousPreference
+    }
+}
+
 if ((Test-Path (Join-Path $repoRoot ".git")) -and (Test-GitHasCommits)) {
-    $branchExists = git branch --list $Branch
-    if ($branchExists) {
+    if (Test-GitBranchExists -BranchName $Branch) {
         git diff main..$Branch
         exit 0
     }
 }
 
 $challengeDir = $Branch -replace "^pr/", "pr-" -replace "/", "-"
-$overlayRoot = Join-Path $repoRoot "challenges" $challengeDir
+$overlayRoot = Join-Path (Join-Path $repoRoot "challenges") $challengeDir
 
 if (-not (Test-Path $overlayRoot)) {
     Write-Error "Branch '$Branch' not found. Run .\scripts\setup-branches.ps1 first, or check the branch name."
