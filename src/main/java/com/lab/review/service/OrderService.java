@@ -37,6 +37,12 @@ public class OrderService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
     }
 
+    @Transactional(readOnly = true)
+    public Order searchByReference(String reference) {
+        return orderRepository.findByReference(reference)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+    }
+
     @Transactional
     public Order createOrder(CreateOrderRequest request) {
         Long organizationId = TenantContextHolder.require().organizationId();
