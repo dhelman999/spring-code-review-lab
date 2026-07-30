@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: reviewlab
+      POSTGRES_USER: reviewlab
+      POSTGRES_PASSWORD: reviewlab
+    ports:
+      - "5433:5432"
+    volumes:
+      - reviewlab_pg:/var/lib/postgresql/data
+
+volumes:
+  reviewlab_pg:

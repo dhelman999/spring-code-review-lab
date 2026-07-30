@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: spring-code-review-lab
+  datasource:
+    url: jdbc:postgresql://localhost:5433/reviewlab
+    username: reviewlab
+    password: reviewlab
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  profiles:
+    active: local
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.hibernate.SQL: warn
