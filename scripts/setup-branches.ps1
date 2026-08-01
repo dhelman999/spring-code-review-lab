@@ -124,6 +124,36 @@ refactor: simplify pricing service for readability
 
 Extracted helpers and removed redundant branching. Behavior unchanged.
 "@
+    },
+    @{
+        Branch = "pr/06-loyalty-profile-builder"
+        Dir    = "pr-06-loyalty-profile-builder"
+        Message = @"
+feat: add loyalty profile builder for batch tier calculation
+
+Marketing wants perk assignment (free shipping, priority support)
+computed for a batch of customers ahead of the quarterly email send.
+"@
+    },
+    @{
+        Branch = "pr/07-customer-directory-dedup"
+        Dir    = "pr-07-customer-directory-dedup"
+        Message = @"
+feat: add customer directory cleanup utilities
+
+Support asked for a way to collapse duplicate customer records by
+email and drop placeholder rows left over from a bad import script.
+"@
+    },
+    @{
+        Branch = "pr/08-notification-retry-executor"
+        Dir    = "pr-08-notification-retry-executor"
+        Message = @"
+feat: add retrying executor for outbound notifications
+
+Third-party notification provider is flaky; this retries a send a
+few times with backoff before giving up.
+"@
     }
 )
 
