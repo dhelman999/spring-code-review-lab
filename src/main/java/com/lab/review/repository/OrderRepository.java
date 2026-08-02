@@ -10,4 +10,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Optional<Order> findByIdAndOrganizationId(Long id, Long organizationId);
 
     List<Order> findByOrganizationId(Long organizationId);
+
+    Optional<Order> findByReference(String reference);
 }
