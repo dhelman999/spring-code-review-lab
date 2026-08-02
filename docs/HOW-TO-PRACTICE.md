@@ -6,7 +6,11 @@ Each challenge simulates a teammate (or AI assistant) opening a pull request aga
 
 ### 1. Pick a challenge
 
-Start with `pr/01-order-search-by-reference` and work in order — later challenges assume familiarity with the codebase.
+Start with `pr/01-order-search-by-reference` and work in order within a round — later challenges
+in the same round assume familiarity with the codebase. Round 1 (`pr/01`-`pr/05`) is HTTP/REST
+Spring layer work. Round 2 (`pr/06`-`pr/08`) drops the controller layer entirely and focuses on
+general Java/OOP — builder misuse, collections contracts, executor lifecycle — closer to a
+"write plain Java from scratch" style interview than a REST PR review.
 
 ### 2. Read the diff
 

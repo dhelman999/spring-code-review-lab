@@ -34,6 +34,8 @@ Do not read the solutions first. The value is in doing the review yourself.
 
 ## Challenge branches
 
+**Round 1 — HTTP/REST-layer Spring PRs** (tenant scoping, transactions, JPA):
+
 | Branch | Scenario | What to look for |
 |--------|----------|------------------|
 | `pr/01-order-search-by-reference` | Add order lookup by reference | Tenant isolation / IDOR |
@@ -41,6 +43,15 @@ Do not read the solutions first. The value is in doing the review yourself.
 | `pr/03-order-export-csv` | Add CSV export for orders | N+1 queries, performance |
 | `pr/04-payment-retry` | Add payment retry on failure | Silent error swallowing |
 | `pr/05-pricing-refactor` | "Clean up" pricing calculation | Removed domain invariants |
+
+**Round 2 — general Java/OOP, no controllers** (builder/immutability, collections contracts,
+concurrency — closer to a "pure Java" style interview than REST endpoint work):
+
+| Branch | Scenario | What to look for |
+|--------|----------|------------------|
+| `pr/06-loyalty-profile-builder` | Batch-build customer loyalty profiles via a Builder | Shared mutable state aliased across builder reuse |
+| `pr/07-customer-directory-dedup` | De-dup customers by email, purge placeholder rows | Case-sensitive equality, mutate-while-iterating |
+| `pr/08-notification-retry-executor` | Retry a flaky send with backoff | `ExecutorService` leak, swallowed interrupt/cause |
 
 ## Running the app locally
 

@@ -60,7 +60,22 @@ Review **boundaries first**, then logic. AI writes clean happy-path code but oft
 - [ ] No secrets in code or logs
 - [ ] New dependencies justified and vetted
 
-## 7. Tests
+## 7. Core Java / OOP correctness (no framework required)
+
+- [ ] Objects that override `equals()` also override `hashCode()` consistently — same fields, same normalization
+- [ ] String/domain comparisons normalize case/whitespace where duplicates are semantically equal ("Jane@x.com" vs "jane@x.com")
+- [ ] No mutation of a `List`/`Map`/`Set` while iterating it with a for-each loop (`ConcurrentModificationException`, or worse, a silent skip)
+- [ ] Builders aren't reused across multiple `build()` calls in a way that aliases mutable fields into every built object
+- [ ] "Immutable" value objects defensively copy collection fields in and out (constructor and getters)
+- [ ] Every `ExecutorService`/`Thread`/resource that's opened is shut down/closed somewhere — including on the exception path
+- [ ] `InterruptedException` is either restored (`Thread.currentThread().interrupt()`) or the method propagates it — never silently swallowed
+- [ ] Broad `catch (Exception e)` doesn't discard the real cause (`ExecutionException.getCause()`, wrapped exceptions) — log/propagate the cause, not just `getMessage()`
+
+**Lab signal:** a value object used as a Set/Map key, a `for (X x : list) { list.remove(x); }`
+pattern, a `Builder` instance reused across a loop, or a `catch (InterruptedException e) {}` with
+an empty or comment-only body.
+
+## 8. Tests
 
 - [ ] Tests cover the new behavior, not just mock everything
 - [ ] Cross-tenant negative tests ("org 2 cannot access org 1's resource")
